@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hotel Room Booking</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: "Source Sans 3", "Segoe UI", Arial, sans-serif;
+    background: #f1f1ee;
+    color: #222;
+    padding: 30px 15px;
+  }
+
+  .container {
+    max-width: 760px;
+    margin: auto;
+    background: #fff;
+    border-top: 5px solid #a8432a;
+    border-radius: 6px;
+    padding: 24px 48px 30px;
+    box-shadow: 0 3px 12px rgba(0,0,0,0.08);
+  }
+
+  h1 { text-align: center; color: #8e3b28; font-size: 32px; margin-bottom: 14px; }
+
+  fieldset {
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    padding: 14px 20px 18px;
+    margin-bottom: 20px;
+  }
+
+  legend { color: #8e3b28; font-weight: bold; padding: 0 8px; }
+
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px 20px;
+    align-items: start;
+  }
+
+  .full { grid-column: 1 / -1; }
+
+  label { display: block; font-weight: bold; font-size: 15px; margin-bottom: 5px; }
+
+  input, select {
+    width: 100%;
+    height: 46px;
+    padding: 0 14px;
+    font: inherit;
+    font-size: 15px;
+    background: #fff;
+    border: 2px solid #ccc;
+    border-radius: 6px;
+  }
+
+  input.valid, select.valid { border-color: #3f7d4e; }
+  input.invalid, select.invalid { border-color: #b3263a; background: #fdf0f1; }
+
+  .error { display: block; color: #b3263a; font-size: 13px; margin-top: 4px; }
+
+  .buttons { display: flex; justify-content: center; gap: 12px; }
+
+  button {
+    border: none;
+    border-radius: 5px;
+    padding: 13px 30px;
+    font: inherit;
+    font-weight: bold;
+    cursor: pointer;
+  }
+
+  button[type="submit"] { background: #a8432a; color: #fff; }
+  button[type="reset"]  { background: #e4e0dc; color: #333; }
+
+  @media (max-width: 600px) {
+    .container { padding: 20px; }
+    .grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <h1>Hotel Room Booking</h1>
+
+  <form id="bookingForm" novalidate>
+    <fieldset>
+      <legend>Guest Details</legend>
+      <div class="grid">
+        <div>
+          <label for="name">Full Name</label>
+          <input type="text" id="name" value="Anita Verma">
+          <span class="error"></span>
+        </div>
+        <div>
+          <label for="email">Email Address</label>
+          <input type="email" id="email" value="anita@example.com">
+          <span class="error"></span>
+        </div>
+        <div>
+          <label for="pin">PIN Code</label>
+          <input type="text" id="pin" value="1100" maxlength="6" inputmode="numeric">
+          <span class="error"></span>
+        </div>
+        <div>
+          <label for="guests">Number of Guests</label>
+          <input type="number" id="guests" value="9" min="1" max="6">
+          <span class="error"></span>
+        </div>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Stay Details</legend>
+      <div class="grid">
+        <div>
+          <label for="checkin">Check-in Date</label>
+          <input type="date" id="checkin" value="2027-03-10">
+          <span class="error"></span>
+        </div>
+        <div>
+          <label for="checkout">Check-out Date</label>
+          <input type="date" id="checkout" value="2027-03-12">
+          <span class="error"></span>
+        </div>
+        <div class="full">
+          <label for="room">Room Type</label>
+          <select id="room">
+            <option value="">-- Select a room --</option>
+            <option>Standard Room</option>
+            <option>Deluxe Room</option>
+            <option>Suite</option>
+          </select>
+          <span class="error"></span>
+        </div>
+      </div>
+    </fieldset>
+
+    <div class="buttons">
+      <button type="submit">Book Now</button>
+      <button type="reset">Reset</button>
+    </div>
+  </form>
+</div>
+
+<script>
+  const form = document.getElementById("bookingForm");
+  const fields = form.querySelectorAll("input, select");
+
+  // Each rule returns an error message, or "" if the value is fine
+  const rules = {
+    name:     v => v.trim() ? "" : "Please enter your name",
+    email:    v => /^\S+@\S+\.\S+$/.test(v) ? "" : "Enter a valid email address",
+    pin:      v => /^\d{6}$/.test(v) ? "" : "PIN code must have 6 digits",
+    guests:   v => Number.isInteger(+v) && v >= 1 && v <= 6 ? "" : "Choose between 1 and 6 guests",
+    checkin:  v => v ? "" : "Select a check-in date",
+    checkout: v => v && v > form.checkin.value ? "" : "Check-out must be after check-in",
+    room:     v => v ? "" : "Please select a room type"
+  };
+
+  function validate(field) {
+    const message = rules[field.id](field.value);
+    field.classList.toggle("invalid", message !== "");
+    field.classList.toggle("valid", message === "");
+    field.nextElementSibling.textContent = message;
+    return message === "";
+  }
+
+  // Check only the fields that already have a value
+  function validateFilled() {
+    fields.forEach(field => {
+      field.classList.remove("valid", "invalid");
+      field.nextElementSibling.textContent = "";
+      if (field.value) validate(field);
+    });
+  }
+
+  fields.forEach(field => field.addEventListener("input", () => {
+    validate(field);
+    if (field.id === "checkin" && form.checkout.value) validate(form.checkout);
+  }));
+
+  form.addEventListener("submit", e => {
+    e.preventDefault();
+    const results = [...fields].map(validate);
+    if (results.every(Boolean)) alert("Room booked successfully!");
+  });
+
+  // Wait for the reset to restore the values, then re-check
+  form.addEventListener("reset", () => setTimeout(validateFilled));
+
+  validateFilled();
+</script>
+
+</body>
+</html>
